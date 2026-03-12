@@ -36,7 +36,19 @@ app.MapGet("/weatherforecast", () =>
 .WithName("GetWeatherForecast")
 .WithOpenApi();
 
+var products = new List<Product> { new(1, "Laptop", 1200) };
+
+app.MapGet("/products/{id}", (int id) =>
+{
+    var product = products.FirstOrDefault(p => p.Id == id);
+    return product != null
+        ? Results.Ok(product)
+        : Results.NotFound(new { message = $"Product with ID {id} not found" });
+});
+
 app.Run();
+
+public record Product(int Id, string Name, decimal Price);
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
