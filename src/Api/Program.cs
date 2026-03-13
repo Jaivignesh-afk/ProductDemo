@@ -36,7 +36,33 @@ app.MapGet("/weatherforecast", () =>
 .WithName("GetWeatherForecast")
 .WithOpenApi();
 
+var products = new List<Product> { new(1, "Laptop", 1200) };
+
+app.MapGet("/products/{id}", (int id) =>
+{
+    var product = products.FirstOrDefault(p => p.Id == id);
+    return product != null
+        ? Results.Ok(product)
+        : Results.NotFound(new { message = $"Product with ID {id} not found" });
+});
+
+app.MapPost("/products", (CreateProductRequest request) =>
+{
+    if (request.Price <= 0)
+    {
+        return Results.BadRequest(new { message = "Price must be greater than 0" });
+    }
+
+    var product = new Product(products.Max(p => p.Id) + 1, request.Name, request.Price);
+    products.Add(product);
+    return Results.Created($"/products/{product.Id}", product);
+});
+
 app.Run();
+
+public record Product(int Id, string Name, decimal Price);
+
+public record CreateProductRequest(string Name, decimal Price);
 
 record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
